@@ -30,12 +30,17 @@ const providers = [
 
 const outcomes = [
   'Not checked',
-  'Prompt filled in, complete',
-  'Prompt filled in, cut short',
-  'Sent automatically',
-  'Empty: pasting worked',
-  'Empty: pasting failed',
-  'Opened the app instead',
+  'Website: prompt filled in, complete',
+  'Website: prompt filled in, cut short',
+  'Website: prompt sent automatically',
+  'Website: empty, pasting worked',
+  'Website: empty, pasting failed',
+  'App: prompt filled in, complete',
+  'App: prompt filled in, cut short',
+  'App: prompt sent automatically',
+  'App: empty, pasting worked',
+  'App: empty, pasting failed',
+  'Old draft showing (different run time)',
   'Nothing opened',
 ]
 
@@ -44,10 +49,13 @@ const filler =
   'Physics (4PH1), Section 2 Electricity, (c) Energy and voltage in circuits. Give four options ' +
   'for each, name the misconception behind each wrong option, and say what to do next. '
 
-/** A prompt of exactly `size` characters that ends with a marker, so a cut-off is easy to see. */
-function makePrompt(size) {
+/**
+ * A prompt of exactly `size` characters that ends with a marker, so a cut-off is easy to see.
+ * `run` is the time of the click, so a fresh prompt can be told apart from an old unsent draft.
+ */
+function makePrompt(size, run) {
   const head =
-    'PromptBuilder launcher test.\n' +
+    `PromptBuilder launcher test${run ? `, run at ${run}` : ''}.\n` +
     'Special characters: £ – ≥ “double” ‘single’ & < > # % ? = + 🧪\n\n'
   const end = '\nEND-OF-PROMPT'
   let body = head
@@ -57,7 +65,15 @@ function makePrompt(size) {
 
 const $ = (id) => document.getElementById(id)
 let promptText = ''
+let lastCopied = ''
 let attempt = 0
+
+/** The prompt for one click, labelled with the time of that click. */
+function startRun() {
+  const time = new Date().toLocaleTimeString('en-GB')
+  lastCopied = makePrompt(Number($('size').value), time)
+  return { time, text: lastCopied }
+}
 
 function updatePrompt() {
   promptText = makePrompt(Number($('size').value))
@@ -106,7 +122,8 @@ function copy(text) {
 
 function openTab(url) {
   const win = window.open(url, '_blank')
-  if (!win) return 'blocked'
+  // No window: a pop-up blocker stopped it, or the system handed the link to an app.
+  if (!win) return 'no tab'
   try {
     win.opener = null
   } catch {
@@ -116,31 +133,30 @@ function openTab(url) {
 }
 
 async function run(provider, method, url) {
-  const size = promptText.length
+  const { time, text } = startRun()
   let clipboard
   let tab
   if (method === 'copy, then open') {
-    const pending = copy(promptText)
+    const pending = copy(text)
     tab = openTab(url)
     clipboard = await pending
   } else if (method === 'open, then copy') {
     tab = openTab(url)
-    clipboard = await copy(promptText)
+    clipboard = await copy(text)
   } else if (method === 'copy, wait, then open') {
-    clipboard = await copy(promptText)
+    clipboard = await copy(text)
     tab = openTab(url)
   } else {
-    const pending = copy(promptText)
-    tab = openTab(url + encodeURIComponent(promptText))
+    const pending = copy(text)
+    tab = openTab(url + encodeURIComponent(text))
     clipboard = await pending
   }
-  addResult(provider.name, method, size, clipboard, tab)
+  addResult(time, provider.name, method, text.length, clipboard, tab)
 }
 
-function addResult(tool, method, size, clipboard, tab) {
+function addResult(time, tool, method, size, clipboard, tab) {
   attempt += 1
   const row = document.createElement('tr')
-  const time = new Date().toLocaleTimeString('en-GB')
   for (const [text, good] of [
     [time],
     [tool],
@@ -203,14 +219,17 @@ function checkPaste() {
     return
   }
   const complete = text.includes('END-OF-PROMPT')
-  const matches = text === promptText
+  const matches = text === lastCopied
+  const run = text.match(/run at (\d\d:\d\d:\d\d)/)?.[1]
   $('paste-result').textContent =
     `${text.length.toLocaleString('en-GB')} characters pasted. ` +
     (matches
-      ? 'It matches the test prompt exactly.'
-      : complete
-        ? 'It ends with END-OF-PROMPT but is not the current test prompt.'
-        : 'This is not the test prompt: the copy did not work.')
+      ? `It matches the latest copy (run at ${run}) exactly.`
+      : complete && run
+        ? `It is an older test prompt (run at ${run}), not the latest copy.`
+        : complete
+          ? 'It ends with END-OF-PROMPT but is not the latest copy.'
+          : 'This is not a test prompt: the copy did not work.')
 }
 
 function buildProviders() {
@@ -257,7 +276,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('paste-check').addEventListener('input', checkPaste)
   $('size').addEventListener('change', updatePrompt)
   $('copy-only').addEventListener('click', async () => {
-    addResult('(none)', 'copy only', promptText.length, await copy(promptText), 'n/a')
+    const { time, text } = startRun()
+    addResult(time, '(none)', 'copy only', text.length, await copy(text), 'n/a')
   })
   $('copy-results').addEventListener('click', async () => {
     const text = resultsText()

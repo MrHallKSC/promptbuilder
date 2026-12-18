@@ -58,10 +58,16 @@ flowchart LR
    - Then ChatGPT `?q=`, consumer Copilot `?q=`, Gemini `?q=` / `?prompt=`, with prompts of 500, 2,000, 4,000 and 8,000 characters, including newlines, `£`, `–`, `≥`, quotes and emoji.
    - Devices: school Windows laptop (Edge and Chrome), iPad (Safari, with and without the provider apps installed), a phone, and a Chromebook if used. Signed in with school accounts.
    - The clipboard-and-new-tab order test needs a real page, so it moves to Stage 1 (served from the skeleton at `/spike/launchers.html`).
-   - **Results so far (18 Dec 2026, first device):**
-     - No pre-fill: Gemini `?q=` and `?prompt=`, and consumer Copilot `?q=`, all open with an empty box. This matches the research.
-     - Copying failed on every attempt. Staging is plain http, where browsers turn the Clipboard API off (05 §6.3). The test page now falls back to the older copy method there.
-     - The test is being re-run over https at `prompts.mrhall.dev`, which is how the live site will behave. Still to test: Microsoft 365 Copilot Chat pre-fill, ChatGPT, input length limits, and the iPad and phone.
+   - **Results so far (18 Dec 2026).** Full results are pasted in the build conversation; summary:
+
+      | Device | Copying | M365 Copilot Chat | ChatGPT | Consumer Copilot | Gemini |
+      |--------|---------|-------------------|---------|------------------|--------|
+      | First device (not recorded), staging over plain http | Failed: browsers turn the Clipboard API off on http (05 §6.3). Fixed with the fallback | Not tested | Not tested | `?q=`: website opened, empty | `?q=` and `?prompt=`: website opened, empty |
+      | iPhone, Safari, iOS 27.3, provider apps installed, https | Works when the copy starts before the tab opens. In "open, then copy" the Clipboard API failed twice and the fallback worked | Opens the app; `?q=` not filled in | `?q=` opens the **app with the prompt filled in**. The plain link opens the website; pasting works | Opens the app; `?q=` not filled in | Opens the app; **`?prompt=` fills in the prompt**, `?q=` does not |
+
+      - Website rows for ChatGPT marked "filled in" were probably an unsent draft from an earlier paste. The test page now starts each prompt with the time of the click, to tell a fresh prompt from an old draft.
+      - Emerging direction (to confirm on the laptop and iPad): always copy first, then open the pre-fill link where any platform honours it (ChatGPT `?q=`, Gemini `?prompt=`). A link that ignores the parameter still opens normally with the prompt on the clipboard. M365 Copilot Chat has no pre-fill, so students always paste; the paste instruction must be prominent.
+      - Still to test: whether the apps send pre-filled prompts automatically; length limits at 8,000 and 16,000 characters (pre-fill links and Copilot pasting); pasting inside the Copilot app; a school laptop (Edge and Chrome, on the school network and its web filter); an iPad.
 3. **Server and Cloudflare checks.** Oliver runs these on hal and pastes back the output. None of them prints the tunnel token.
    ```bash
    docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'      # running containers and their ports
