@@ -20,6 +20,8 @@ trap 'rm -rf "$work"' EXIT
 
 # fetch <path> <name>: saves the status code, headers and body for later checks.
 fetch() {
+  : >"$work/$2.body"
+  : >"$work/$2.headers"
   curl -sS -o "$work/$2.body" -D "$work/$2.headers" -w '%{http_code}' "$base$1" >"$work/$2.status" ||
     echo 000 >"$work/$2.status"
 }
