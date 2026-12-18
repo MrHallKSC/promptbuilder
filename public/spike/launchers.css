@@ -1,0 +1,90 @@
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  line-height: 1.5;
+  color-scheme: light dark;
+}
+body {
+  margin: 0;
+  background: Canvas;
+  color: CanvasText;
+}
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+.note {
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, #d97706 15%, Canvas);
+}
+.steps li {
+  margin-bottom: 0.25rem;
+}
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font:
+    0.85rem ui-monospace,
+    monospace;
+}
+button,
+select {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in srgb, CanvasText 30%, Canvas);
+  background: color-mix(in srgb, CanvasText 6%, Canvas);
+  color: inherit;
+  min-height: 44px;
+}
+.provider {
+  border: 1px solid color-mix(in srgb, CanvasText 20%, Canvas);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+}
+.provider h3 {
+  margin: 0 0 0.5rem;
+}
+.provider .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.provider .meta {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, CanvasText 15%, Canvas);
+}
+.ok {
+  color: #15803d;
+}
+.bad {
+  color: #b91c1c;
+}
+@media (prefers-color-scheme: dark) {
+  .ok {
+    color: #4ade80;
+  }
+  .bad {
+    color: #f87171;
+  }
+}

@@ -216,7 +216,7 @@ This follows Oliver's server brief (facts checked 10–13 December 2026) and Whi
 | Cloudflare terminates TLS | The container serves plain HTTP on 8080; no origin certificate |
 | Host ports in use: 3773, 5216, 6789, 7777, 7878, 8000, 8085, 8096, 8388, 8888, 8989, 46495 | Proposed: **8095** (production) and **8094** (staging). Both gave no answer from the LAN on 18 Dec 2026; confirm on hal in Stage 0 |
 | `appdata` and `code` shares are cache-only (no parity) | PromptBuilder holds no state; the **GitHub repository is the backup**, so push at the end of every session |
-| Repository `MrHallKSC/promptbuilder` is private | GitHub Actions on a private repository uses the account's monthly free minutes, so keep CI lean (the E2E suite runs on pull requests, not on every push). The GHCR package is made public (§9.3) |
+| Repository `MrHallKSC/promptbuilder` is private | GitHub Actions on a private repository uses the account's monthly free minutes, so keep CI lean. Work goes straight to `main`, so CI (including E2E) runs on every push to `main` as well as on pull requests: about 5 minutes per push across both workflows, well within the free allowance. E2E uses Chromium only until Stage 5 adds WebKit. The GHCR package is made public (§9.3) |
 | WhitePad's `docker.yml` pushes to GHCR with `provenance: false` and `sbom: false` | Do the same: build attestations stop Unraid's *Check for updates* from reading the image ("not available") |
 | Shell on hal is Oliver's own SSH session; T3-Code has the Docker CLI but no Docker socket | Every step on hal is written as an exact command for Oliver to run and paste back. Nothing ever prints the tunnel token |
 
@@ -291,9 +291,9 @@ docker build --build-arg GIT_SHA=$(git rev-parse HEAD) -t promptbuilder:local .
 | **Render matrix** | Vitest | Every tool × every enabled specification × sample topics renders with no missing variables, within the length budget, and student prompts contain the ground rules | Every commit |
 | **Golden snapshots** | Vitest snapshots | Exact prompt text for about 2 combinations per tool. Wording changes show up in code review | Every commit |
 | **Component** | React Testing Library | Topic tree selection logic, options forms, edited-vs-generated prompt behaviour | Every commit |
-| **End-to-end** | Playwright (Chromium + WebKit, desktop and mobile sizes) | Full teacher and student journeys, deep-link reload, Back button, copy to clipboard, the Open button opens the expected URL | Every PR |
-| **Accessibility** | axe via Playwright; keyboard-only journey test | No serious or critical violations; whole journey usable by keyboard | Every PR |
-| **Container smoke** | CI job (modelled on WhitePad's `test-image` job) | Image builds on every PR; container starts and reports healthy; `/health` reports the right version and commit; `/` 200; deep link returns index; security headers present | Every PR, `main` and tags |
+| **End-to-end** | Playwright (Chromium from Stage 1; WebKit added in Stage 5; desktop and mobile sizes). `vite preview` sends the same security headers as nginx, so CSP violations fail the tests | Full teacher and student journeys, deep-link reload, Back button, copy to clipboard, the Open button opens the expected URL | Every push to `main` and every PR |
+| **Accessibility** | axe via Playwright; keyboard-only journey test | No serious or critical violations; whole journey usable by keyboard | Every push to `main` and every PR |
+| **Container smoke** | `scripts/check-container.sh` in the Docker workflow (modelled on WhitePad's `test-image` job) | The image is started twice, as production and as staging. Each must report healthy; `/health` reports the right version and commit; `/config.json` reports the environment; `/` 200; deep link returns index; security headers on pages and assets; caching rules; missing assets 404 | Every PR, `main` and tags |
 | **Performance** | Lighthouse CI (Stage 9) | Performance and accessibility scores ≥ 90 | `main` |
 | **Manual: launcher matrix** | Checklist | Each provider × device or browser × account type behaves as configured | Stage 0, Stage 5, before launch, then each term |
 | **Manual: prompt quality** | Rubric (04 §8) | Real AI output is accurate, well pitched and useful | Stages 4, 6, 7, then on every prompt change |

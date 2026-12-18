@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>promptbuilder-staging</Name>
+  <Repository>ghcr.io/mrhallksc/promptbuilder:staging</Repository>
+  <Registry>https://github.com/MrHallKSC/promptbuilder/pkgs/container/promptbuilder</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/MrHallKSC/promptbuilder</Support>
+  <Project>https://github.com/MrHallKSC/promptbuilder</Project>
+  <Overview>PromptBuilder (staging): the latest build from main, for testing before a release. LAN and Tailscale only; no Cloudflare route. Shows a "Staging" banner.</Overview>
+  <Category>Tools: Productivity:</Category>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <TemplateURL/>
+  <Icon/>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="Web UI port" Target="8080" Default="8094" Mode="tcp" Description="Host port. Open http://192.168.1.101:8094 on the LAN or http://100.99.6.4:8094 over Tailscale." Type="Port" Display="always" Required="true" Mask="false">8094</Config>
+  <Config Name="Environment" Target="APP_ENV" Default="staging" Mode="" Description="production or staging. Staging shows a banner across the top of every page." Type="Variable" Display="always" Required="true" Mask="false">staging</Config>
+  <Config Name="Time zone" Target="TZ" Default="Europe/London" Mode="" Description="Time zone for the container's logs." Type="Variable" Display="advanced" Required="false" Mask="false">Europe/London</Config>
+</Container>

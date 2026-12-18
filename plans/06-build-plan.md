@@ -302,6 +302,7 @@ flowchart LR
 - Tag `v1.0.0` → production. Announce to staff with a 1-page guide and a 3-minute demo (INSET or briefing); student guide via tutors or IT lessons.
 - Runbooks in `docs/`: annual exam-entries update (03 §8); adding or editing a tool; adding a specification; changing a provider; releasing (bump `VERSION`, push tag, *Check for updates* on hal); rolling back (set the container's tag to the previous version in the Unraid Docker tab).
 - Remove `/spike/` before `v1.0.0`.
+- Remove `Disallow: /` from `public/robots.txt` (added in Stage 1 so search engines skip the site until launch), unless the school prefers it stays unlisted.
 - Termly check: re-run the launcher matrix and review feedback.
 
 **Exit criteria.** Production is live; guides are distributed; runbooks exist; a feedback route is in place.

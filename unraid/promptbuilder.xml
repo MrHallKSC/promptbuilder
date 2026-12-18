@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>promptbuilder</Name>
+  <Repository>ghcr.io/mrhallksc/promptbuilder:latest</Repository>
+  <Registry>https://github.com/MrHallKSC/promptbuilder/pkgs/container/promptbuilder</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/MrHallKSC/promptbuilder</Support>
+  <Project>https://github.com/MrHallKSC/promptbuilder</Project>
+  <Overview>PromptBuilder (live): builds specification-aligned AI prompts for teachers and students. Static site served by nginx; no data, no secrets. Public at https://prompts.mrhall.dev through the existing Cloudflare tunnel.</Overview>
+  <Category>Tools: Productivity:</Category>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <TemplateURL/>
+  <Icon/>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="Web UI port" Target="8080" Default="8095" Mode="tcp" Description="Host port. The Cloudflare tunnel route for prompts.mrhall.dev points at http://192.168.1.101:8095." Type="Port" Display="always" Required="true" Mask="false">8095</Config>
+  <Config Name="Environment" Target="APP_ENV" Default="production" Mode="" Description="production or staging. Staging shows a banner across the top of every page." Type="Variable" Display="always" Required="true" Mask="false">production</Config>
+  <Config Name="Time zone" Target="TZ" Default="Europe/London" Mode="" Description="Time zone for the container's logs." Type="Variable" Display="advanced" Required="false" Mask="false">Europe/London</Config>
+</Container>

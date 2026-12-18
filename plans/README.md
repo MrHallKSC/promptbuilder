@@ -28,4 +28,4 @@ The app does **not** call an AI itself. It builds prompts and hands them to the 
 | Item | Status |
 |------|--------|
 | Planning documents | Draft v0.4, 18 Dec 2026: your answers added, including hosting at `https://prompts.mrhall.dev` on hal. The remaining open questions in 07 §2 all have defaults and don't block Stages 0–1 |
-| Code | Not started (by request) |
+| Code | Stage 1 (walking skeleton) built 18 Dec 2026: placeholder home page, CI, Docker image, Unraid templates and the `/spike/launchers.html` test page. Waiting on the manual steps on hal and Cloudflare (06, Stage 1) |

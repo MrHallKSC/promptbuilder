@@ -51,7 +51,7 @@ Status: **Proposed** (awaiting your confirmation) → **Accepted** / **Changed**
 | D3 | Add a **Subject** step between Year and Unit; the board and specification are looked up automatically | The board depends on year *and* subject | Proposed |
 | D4 | **Phosphor Icons** instead of SF Symbols | The SF Symbols licence doesn't allow web use; Phosphor has a similar style | Proposed |
 | D5 | All content (offerings, specifications, tools, prompt text, providers) in **YAML and Markdown in the repository**, validated in CI | Editable without code changes; bad data can't reach production | Proposed |
-| D6 | **React + TypeScript + Vite**, Tailwind, React Aria, Handlebars, zod | Ecosystem, accessibility, type-safety (05 §2) | Proposed (see Q19) |
+| D6 | **React + TypeScript + Vite**, Tailwind, React Aria, Handlebars, zod | Ecosystem, accessibility, type-safety (05 §2) | Accepted by default: Stage 1 is built on it (18 Dec 2026). Q19 can still change it, but the cost rises with each stage |
 | D7 | **nginx-unprivileged** container built by GitHub Actions and pushed to **GHCR**, modelled on WhitePad's `docker.yml` (PR image test; `provenance: false` and `sbom: false` so Unraid's update check works). `:staging` from `main`; `:latest` and `:X.Y.Z` from version tags | Proven on hal by WhitePad; release is a deliberate step; easy rollback by tag | Proposed |
 | D8 | Specification tree of at most **3 levels** (unit → topic → sub-topic), with per-specification level labels and node kinds | Covers numbered content, options, set texts, themes and components (03 §3) | Proposed |
 | D9 | Specification **titles only** at launch (level A) | Effort and copyright; keeps a public site appropriate (03 §3.4) | Proposed (see Q7) |
