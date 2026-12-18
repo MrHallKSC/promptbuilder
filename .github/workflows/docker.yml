@@ -106,11 +106,26 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          push: true
           tags: ${{ steps.meta.outputs.tags }}
           build-args: GIT_SHA=${{ github.sha }}
-          # A plain image manifest: build attestations wrap it in an index that
-          # Unraid's "Check for updates" cannot read.
+          # A plain Docker image manifest, as WhitePad publishes: build attestations
+          # wrap it in an index that Unraid's "Check for updates" cannot read, and
+          # newer BuildKit defaults to OCI media types.
           provenance: false
           sbom: false
+          outputs: type=registry,oci-mediatypes=false
           cache-from: type=gha
+
+      - name: Check the pushed manifest format
+        if: steps.meta.outputs.tags != ''
+        run: |
+          for ref in ${TAGS//,/ }; do
+            type=$(docker buildx imagetools inspect --raw "$ref" | jq -r .mediaType)
+            echo "$ref: $type"
+            if [ "$type" != application/vnd.docker.distribution.manifest.v2+json ]; then
+              echo "::error::$ref is $type, not a plain Docker image manifest"
+              exit 1
+            fi
+          done
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
