@@ -71,6 +71,10 @@ The footer and `/health` both show the version and commit, so you can confirm wh
 curl http://192.168.1.101:8095/health   # {"status":"ok","version":"0.2.0","commit":"abc1234"}
 ```
 
+If `/health` still shows the old version after an update, switch on **Advanced View** on the Docker
+tab and use **force update** on the container. On 18 Dec 2026 a normal update left staging on the
+old image and a force update fixed it.
+
 ## Running on hal (Unraid)
 
 Two containers from the same image, created in the Docker tab. They have no volumes, because the
