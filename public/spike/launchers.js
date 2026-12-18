@@ -6,7 +6,16 @@ const providers = [
   {
     name: 'Microsoft 365 Copilot Chat',
     open: 'https://m365.cloud.microsoft/chat',
-    prefill: [{ label: '?q=', url: 'https://m365.cloud.microsoft/chat?q=' }],
+    // None of these is documented by Microsoft; they are experiments for a school account.
+    prefill: [
+      { label: '?q=', url: 'https://m365.cloud.microsoft/chat?q=' },
+      { label: '?prompt=', url: 'https://m365.cloud.microsoft/chat?prompt=' },
+      { label: 'copilot.cloud ?q=', url: 'https://copilot.cloud.microsoft/?q=' },
+      {
+        label: 'Copilot Search ?q=',
+        url: 'https://m365.cloud.microsoft/search/?auth=2&origindomain=microsoft365&q=',
+      },
+    ],
   },
   {
     name: 'Copilot (consumer)',

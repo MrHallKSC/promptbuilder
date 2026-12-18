@@ -63,10 +63,17 @@ flowchart LR
       | Device | Copying | M365 Copilot Chat | ChatGPT | Consumer Copilot | Gemini |
       |--------|---------|-------------------|---------|------------------|--------|
       | First device (not recorded), staging over plain http | Failed: browsers turn the Clipboard API off on http (05 §6.3). Fixed with the fallback | Not tested | Not tested | `?q=`: website opened, empty | `?q=` and `?prompt=`: website opened, empty |
-      | iPhone, Safari, iOS 27.3, provider apps installed, https | Works when the copy starts before the tab opens. In "open, then copy" the Clipboard API failed twice and the fallback worked | Opens the app; `?q=` not filled in | `?q=` opens the **app with the prompt filled in**. The plain link opens the website; pasting works | Opens the app; `?q=` not filled in | Opens the app; **`?prompt=` fills in the prompt**, `?q=` does not |
+      | iPhone, Safari, iOS 27.3, provider apps installed, https | Works when the copy starts before the tab opens. In "open, then copy" the Clipboard API failed twice and the fallback worked | Opens the app; `?q=` not filled in | `?q=` opens the **app with the prompt filled in, waiting for Send**. The plain link opens the website; pasting works | Opens the app; `?q=` not filled in | Opens the app; **`?prompt=` fills in the prompt and sends it straight away**; `?q=` does not fill in |
 
       - Website rows for ChatGPT marked "filled in" were probably an unsent draft from an earlier paste. The test page now starts each prompt with the time of the click, to tell a fresh prompt from an old draft.
       - Emerging direction (to confirm on the laptop and iPad): always copy first, then open the pre-fill link where any platform honours it (ChatGPT `?q=`, Gemini `?prompt=`). A link that ignores the parameter still opens normally with the prompt on the clipboard. M365 Copilot Chat has no pre-fill, so students always paste; the paste instruction must be prominent.
+      - **Research on pre-filling Microsoft 365 Copilot Chat (18 Dec 2026):**
+        - Microsoft documents no way to do it.
+        - Consumer Copilot's `?q=` stopped filling the box in late 2025. It was then abused in the "Reprompt" attack, patched in January 2026.
+        - A `q` parameter on Microsoft 365 Copilot Search, which ran the prompt automatically, was abused in "SearchLeak" (CVE-2026-42824, patched by June 2026).
+        - Microsoft is closing these routes, not opening them, so PromptBuilder must not depend on one.
+        - Teams' documented `message=` deep-link parameter only covers chats with people and bots, and is reported not to work in new Teams.
+        - Undocumented candidates are on the test page for a school-account check: `m365.cloud.microsoft/chat?q=` and `?prompt=`, `copilot.cloud.microsoft/?q=`, and the Copilot Search link. Unless one of them works on the school's devices, Copilot is copy, then paste.
       - Still to test: whether the apps send pre-filled prompts automatically; length limits at 8,000 and 16,000 characters (pre-fill links and Copilot pasting); pasting inside the Copilot app; a school laptop (Edge and Chrome, on the school network and its web filter); an iPad.
 3. **Server and Cloudflare checks.** Oliver runs these on hal and pastes back the output. None of them prints the tunnel token.
    ```bash
