@@ -57,7 +57,11 @@ flowchart LR
    - **Microsoft 365 Copilot Chat (free, school account)** first, because it is the school's tool: the exact URL to open, whether anything can pre-fill it, and its **maximum input length** (paste a 2,000, 4,000, 8,000 and 16,000-character prompt by hand).
    - Then ChatGPT `?q=`, consumer Copilot `?q=`, Gemini `?q=` / `?prompt=`, with prompts of 500, 2,000, 4,000 and 8,000 characters, including newlines, `£`, `–`, `≥`, quotes and emoji.
    - Devices: school Windows laptop (Edge and Chrome), iPad (Safari, with and without the provider apps installed), a phone, and a Chromebook if used. Signed in with school accounts.
-   - The clipboard-and-new-tab order test needs a real page, so it moves to Stage 1 (served from the skeleton).
+   - The clipboard-and-new-tab order test needs a real page, so it moves to Stage 1 (served from the skeleton at `/spike/launchers.html`).
+   - **Results so far (18 Dec 2026, first device):**
+     - No pre-fill: Gemini `?q=` and `?prompt=`, and consumer Copilot `?q=`, all open with an empty box. This matches the research.
+     - Copying failed on every attempt. Staging is plain http, where browsers turn the Clipboard API off (05 §6.3). The test page now falls back to the older copy method there.
+     - The test is being re-run over https at `prompts.mrhall.dev`, which is how the live site will behave. Still to test: Microsoft 365 Copilot Chat pre-fill, ChatGPT, input length limits, and the iPad and phone.
 3. **Server and Cloudflare checks.** Oliver runs these on hal and pastes back the output. None of them prints the tunnel token.
    ```bash
    docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'      # running containers and their ports

@@ -175,7 +175,9 @@ providers:
 1. Within the click handler (the same user gesture), start writing the prompt to the clipboard.
 2. In the same gesture, open the provider in a new tab (`noopener`), using `prefillUrl` if it is set, the tool allows pre-fill (no paste box) and the encoded URL fits within `maxUrlLength`; otherwise `openUrl`.
 3. Show a toast: "Prompt copied. If it isn't already there, paste it with Ctrl+V (⌘V)."
-4. If the clipboard write fails (older browsers, permissions), show a dialog with the prompt text selected and "Press Ctrl+C to copy".
+4. If the clipboard write fails (older browsers, permissions), try the older route: put the text in a hidden text box, select it and run the browser's Copy command (`document.execCommand('copy')`), still inside the click. If that fails too, show a dialog with the prompt text selected and "Press Ctrl+C to copy".
+
+Browsers only offer the Clipboard API on secure pages (https or `localhost`). The live site is https through Cloudflare, but staging (`http://192.168.1.101:8094`) is plain http, so there only the fallback in step 4 can copy. This was found in the first Stage 0 test on 18 Dec 2026: every copy failed on staging until the launcher test page gained the fallback.
 
 Stage 0 must check the order of steps 1 and 2 on iPad Safari. Safari can block pop-ups opened after an `await`, and can refuse clipboard writes once the page loses focus. Stage 0 must also check how links behave when the ChatGPT or Copilot **app** is installed on iPad or phone, because universal links may open the app and drop the pre-filled text. Finally, it must check **Microsoft 365 Copilot Chat's input length limit** when signed in with a school account. Every prompt has to fit, including paste-box tools such as *Improve my lesson plan*, so the app's maximum prompt length is set from this.
 

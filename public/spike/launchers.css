@@ -33,7 +33,8 @@ textarea {
     monospace;
 }
 button,
-select {
+select,
+input {
   font: inherit;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
@@ -87,4 +88,23 @@ td {
   .bad {
     color: #f87171;
   }
+}
+input {
+  width: 100%;
+  box-sizing: border-box;
+  background: Canvas;
+}
+label {
+  display: block;
+  margin: 0.5rem 0 0.25rem;
+}
+/* The hidden box the fallback copy selects text in. Kept on screen (iOS needs that) but invisible. */
+.offscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }

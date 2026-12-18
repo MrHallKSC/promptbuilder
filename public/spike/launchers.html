@@ -17,9 +17,19 @@
         opened from a web page on <strong>this device</strong>. It will be removed before launch.
       </p>
 
+      <section aria-labelledby="device-heading">
+        <h2 id="device-heading">This device</h2>
+        <label for="device">Device and browser</label>
+        <input id="device" type="text" placeholder="For example: school laptop, Edge" />
+        <ul id="environment"></ul>
+      </section>
+
       <ol class="steps">
         <li>Sign in to each AI tool in this browser first (school account for Copilot).</li>
-        <li>Choose a prompt size.</li>
+        <li>
+          Choose a prompt size. Press <em>Copy prompt only</em> and paste into the paste check box
+          below to see whether copying works on this device.
+        </li>
         <li>
           Try the buttons. In the new tab, check whether the prompt is already there, whether it was
           sent automatically, and whether the last line <code>END-OF-PROMPT</code> arrived. If the
@@ -41,6 +51,11 @@
         <p data-testid="prompt-length" id="prompt-length"></p>
         <textarea id="prompt" rows="6" readonly aria-label="Test prompt"></textarea>
         <button type="button" id="copy-only">Copy prompt only</button>
+
+        <h3>Paste check</h3>
+        <label for="paste-check">Paste here to see what is on the clipboard</label>
+        <textarea id="paste-check" rows="3"></textarea>
+        <p id="paste-result" role="status"></p>
       </section>
 
       <section aria-labelledby="tools-heading">

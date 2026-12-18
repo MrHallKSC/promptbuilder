@@ -69,14 +69,38 @@ function updatePrompt() {
   }
 }
 
-/** Starts the clipboard write and returns a promise of its result. */
+const clipboardApi = Boolean(window.isSecureContext && navigator.clipboard?.writeText)
+
+/**
+ * The older route: select the text in a hidden box and run the browser's Copy command.
+ * It works on plain http pages, where browsers turn the Clipboard API off.
+ */
+function fallbackCopy(text) {
+  const area = document.createElement('textarea')
+  area.value = text
+  area.readOnly = true
+  area.className = 'offscreen'
+  document.body.append(area)
+  area.select()
+  area.setSelectionRange(0, text.length)
+  let copied
+  try {
+    copied = document.execCommand('copy')
+  } catch {
+    copied = false
+  }
+  area.remove()
+  return copied
+}
+
+/** Starts the copy straight away (inside the click) and returns a promise of what happened. */
 function copy(text) {
-  if (!navigator.clipboard || !navigator.clipboard.writeText) {
-    return Promise.resolve('not supported')
+  if (!clipboardApi) {
+    return Promise.resolve(fallbackCopy(text) ? 'copied (fallback)' : 'failed (fallback)')
   }
   return navigator.clipboard.writeText(text).then(
     () => 'copied',
-    (error) => `failed (${error.name})`,
+    (error) => (fallbackCopy(text) ? 'copied (fallback)' : `failed (${error.name})`),
   )
 }
 
@@ -122,7 +146,7 @@ function addResult(tool, method, size, clipboard, tab) {
     [tool],
     [method],
     [size.toLocaleString('en-GB')],
-    [clipboard, clipboard === 'copied'],
+    [clipboard, clipboard.startsWith('copied')],
     [tab, tab === 'opened'],
   ]) {
     const cell = document.createElement('td')
@@ -142,6 +166,8 @@ function addResult(tool, method, size, clipboard, tab) {
 function resultsText() {
   const lines = [
     `Launcher test results, ${new Date().toLocaleString('en-GB')}`,
+    `Device: ${$('device').value.trim() || '(not given)'}`,
+    `Page: ${location.origin} (${window.isSecureContext ? 'secure' : 'not secure'}; ${clipboardApi ? 'Clipboard API' : 'fallback copy only'})`,
     `Browser: ${navigator.userAgent}`,
     '',
     'Time | Tool | Method | Size | Clipboard | New tab | Outcome',
@@ -154,6 +180,37 @@ function resultsText() {
     lines.push(cells.join(' | '))
   }
   return lines.join('\n')
+}
+
+function describePage() {
+  const items = [
+    window.isSecureContext
+      ? 'This page is secure (https), so the Clipboard API can be used.'
+      : 'This page is not secure (plain http), so browsers turn the Clipboard API off. The older copy method is used instead; the live site will be https.',
+    `Address: ${location.origin}`,
+  ]
+  for (const text of items) {
+    const item = document.createElement('li')
+    item.textContent = text
+    $('environment').append(item)
+  }
+}
+
+function checkPaste() {
+  const text = $('paste-check').value
+  if (!text) {
+    $('paste-result').textContent = ''
+    return
+  }
+  const complete = text.includes('END-OF-PROMPT')
+  const matches = text === promptText
+  $('paste-result').textContent =
+    `${text.length.toLocaleString('en-GB')} characters pasted. ` +
+    (matches
+      ? 'It matches the test prompt exactly.'
+      : complete
+        ? 'It ends with END-OF-PROMPT but is not the current test prompt.'
+        : 'This is not the test prompt: the copy did not work.')
 }
 
 function buildProviders() {
@@ -194,8 +251,10 @@ function buildProviders() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  describePage()
   buildProviders()
   updatePrompt()
+  $('paste-check').addEventListener('input', checkPaste)
   $('size').addEventListener('change', updatePrompt)
   $('copy-only').addEventListener('click', async () => {
     addResult('(none)', 'copy only', promptText.length, await copy(promptText), 'n/a')
@@ -204,9 +263,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const text = resultsText()
     $('results-text').value = text
     const result = await copy(text)
-    $('copy-results-status').textContent =
-      result === 'copied'
-        ? 'Results copied. Paste them back to Claude.'
-        : 'Copy failed: select the text below and copy it by hand.'
+    $('copy-results-status').textContent = result.startsWith('copied')
+      ? 'Results copied. Paste them back to Claude.'
+      : 'Copy failed: select the text below and copy it by hand.'
   })
 })
